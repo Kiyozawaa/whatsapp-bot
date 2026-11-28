@@ -1,4 +1,5 @@
 import { config } from './../config.js';
+import { parseMessage, parseCommand } from './../utils/parser.js';
 
 export async function handleMessages(ctx, event) {
   const { messages, type } = event;
@@ -11,18 +12,21 @@ export async function handleMessages(ctx, event) {
 
 async function processMsg(ctx, msg) {
   if (msg.key.fromMe) return;
-  const text = msg.message?.conversation || msg.message?.extendedTextMessage?.text;
+  console.log(msg) //remove this before commit
+  const { text } = parseMessage(msg);
   if (!text) return;
-  const args = text.trim().split(/\s+/);
-  if (!args[0].startsWith(config.prefix)) return;
   
-  const name = args.shift().slice(config.prefix.length).toLowerCase();
+  const command = parseCommand(text);
+  if (!command) return;
+  
+  const { name, args } = command;
   const cmd = ctx.cmds.get(name);
   if (!cmd) return;
   
   try {
     await cmd.run(ctx, msg, args);
   } catch (err) {
-    console.log('Error handling msg id:', msg.key.id, err);
+    console.log('Error handling msg:', msg.key.id, err);
+    console.log('Command:', cmd);
   }
 }
