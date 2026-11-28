@@ -13,7 +13,7 @@ import { handleMessages } from './handlers/messages.js';
 
 const logger = P({ level: config.logLevel });
 
-async function connect() {
+async function connect(cmds) {
   const { state: auth, saveCreds } = await useMultiFileAuthState(config.authFolder);
   const sock = makeWASockets({
     auth,
@@ -21,7 +21,7 @@ async function connect() {
     shouldSyncHistoryMessage: () => false,
     shouldIgnoreJid: (jid) => isJidBroadcast(jid) || isJidNewsletter(jid),
   });
-  const ctx = { sock, saveCreds, reconnect: connect };
+  const ctx = { sock, saveCreds, reconnect: connect, cmds };
   
   sock.ev.process(async (events) => {
     if (events['connection.update']) await handleConnection(ctx, events['connection.update']);
