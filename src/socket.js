@@ -11,7 +11,7 @@ import { handleConnection } from './handlers/connection.js';
 import { handleCall } from './handlers/call.js';
 import { handleMessages } from './handlers/messages.js';
 
-const logger = P({ level: process.env.LOG_LEVEL || 'silent' });
+const logger = P({ level: config.logLevel });
 
 async function connect() {
   const { state: auth, saveCreds } = await useMultiFileAuthState(config.authFolder);
