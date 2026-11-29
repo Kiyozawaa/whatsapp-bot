@@ -1,3 +1,4 @@
+import { DisconnectReason } from '@whiskeysockets/baileys'
 import { state } from './../state.js';
 import { config } from './../config.js';
 import { setTimeout } from 'timers/promises';
@@ -18,7 +19,7 @@ export async function handleConnection({ sock, reconnect }, event) {
   if (connection === 'close') {
     const status = lastDisconnect?.error?.output?.statusCode;
     
-    if (status === Disconnection.loggedOut) {
+    if (status === DisconnectReason.loggedOut) {
       console.log(`Account was logged out. Please delete the ${config.authFolder} and restart to login again.`);
       return;
     }

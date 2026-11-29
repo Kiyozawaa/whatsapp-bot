@@ -11,8 +11,6 @@ export async function handleMessages(ctx, event) {
 }
 
 async function processMsg(ctx, msg) {
-  if (msg.key.fromMe) return;
-  console.log(msg) //remove this before commit
   const { text } = parseMessage(msg);
   if (!text) return;
   

@@ -1,8 +1,8 @@
 import { config } from './../config.js';
 
 export function parseMessage(msg) {
-  if (!msg) return null;
-  
+  if (!msg || msg.key.fromMe) return null;
+
   const text = msg.message?.conversation ?? msg.message?.extendedTextMessage?.text;
   const from = msg.key.remoteJid;
   const sender = msg.pushName;
