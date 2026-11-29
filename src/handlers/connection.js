@@ -24,7 +24,7 @@ export async function handleConnection({ sock, reconnect }, event) {
       return;
     }
     
-    if (status !== Disconnection.loggedOut) {
+    if (status !== DisconnectReason.loggedOut) {
       try {
         await setTimeout(config.delay * 1000);
         config.delay += 5;
