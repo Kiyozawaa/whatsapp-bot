@@ -2,7 +2,7 @@ import { getContentType, isJidGroup, normalizeMessageContent } from '@whiskeysoc
 import { config } from './../config.js';
 
 export function parseMessage(msg) {
-  if (!msg || !msg.message || msg.key.fromMe) return null;
+  if (!msg || !msg.message) return null;
   
   const normalizedMsg = normalizeMessageContent(msg.message);
   const contentType = getContentType(normalizedMsg);

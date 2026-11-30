@@ -6,11 +6,18 @@ export async function handleMessages(ctx, event) {
   if (type !== 'notify') return;
   
   for (const msg of messages) {
-    await processMsg(ctx, msg);
+    try {
+      await processMsg(ctx, msg);
+    } catch (err) {
+      console.log('Error handling msg:', msg.key.remoteJid);
+      console.log('Error:', error.message);
+    }
   }
 }
 
 async function processMsg(ctx, msg) {
+  if (msg.key.fromMe) return;
+  
   const { text } = parseMessage(msg);
   if (!text) return;
   
@@ -24,7 +31,7 @@ async function processMsg(ctx, msg) {
   try {
     await cmd.run(ctx, msg, args);
   } catch (err) {
-    console.log('Error handling msg:', msg.key.id, err);
-    console.log('Command:', cmd);
+    console.log('Error handling command:', cmd);
+    console.log('Error:', err.message);
   }
 }
