@@ -36,14 +36,23 @@ async function connect(commandsReady) {
     if (events['call']) await handleCall(ctx, events('call'));
     if (events['messages.upsert']) await handleMessages(ctx, events['messages.upsert']);
     if (events['groups.update']) {
-      const eventid = events['groups.update'].id
-      const metadata = await sock.groupMetadata(eventid);
-      groupCache.set(eventid, metadata);
+      for (const group of events['groups.update']) {
+        try {
+          const metadata = await sock.groupMetadata(group.id);
+          groupCache.set(group.id, metadata);
+        } catch (err) {
+          console.log('Failed to update group cache for group:', group.id);
+        }
+      }
     }
     if (events['group-participants.update']) {
       const eventid = events['group-participants.update'].id;
-      const metadata = await sock.groupMetadata(eventid);
-      groupCache.set(eventid, metadata);
+      try {
+        const metadata = await sock.groupMetadata(eventid);
+        groupCache.set(eventid, metadata);
+      } catch (err) {
+        console.log('Failed to update group participants cache for group:', eventid);
+      }
     }
   });
 }
