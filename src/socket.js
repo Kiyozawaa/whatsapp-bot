@@ -3,6 +3,7 @@ import makeWASockets, {
   useMultiFileAuthState,
   isJidBroadcast,
   isJidNewsletter,
+  fetchLatestWaWebVersion,
 } from '@whiskeysockets/baileys';
 import P from 'pino';
 import NodeCache from '@cacheable/node-cache';
@@ -17,8 +18,11 @@ const groupCache = new NodeCache({ stdTTL: 5 * 60, useClones: false });
 
 async function connect(cmds) {
   const { state: auth, saveCreds } = await useMultiFileAuthState(config.authFolder);
+  const { version } = await fetchLatestWaWebVersion();
+  
   const sock = makeWASockets({
     auth,
+    version,
     logger,
     shouldSyncHistoryMessage: () => false,
     shouldIgnoreJid: (jid) => isJidBroadcast(jid) || isJidNewsletter(jid),

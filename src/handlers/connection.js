@@ -5,6 +5,7 @@ import { setTimeout } from 'timers/promises';
 
 export async function handleConnection({ sock, reconnect }, event) {
   const { connection, lastDisconnect, qr } = event;
+  
   if (qr && !sock.authState.creds.registered && !state.pairingRequested) {
     try {
       state.pairingRequest = true;
@@ -25,12 +26,18 @@ export async function handleConnection({ sock, reconnect }, event) {
     }
     
     if (status !== DisconnectReason.loggedOut) {
+      if (state.attempts === config.maxRetries) {
+        console.log('Max retry limit exceeded with status:', status);
+        return;
+      }
       try {
-        await setTimeout(config.delay * 1000);
-        config.delay += 5;
+        await setTimeout(state.delay * 1000);
+        state.delay += 5;
+        state.attempts += 1;
+        console.log('Trying to reconnect...\nAttempts:', attempts);
         await reconnect();
       } catch (err) {
-        console.log('Failed to reconnect:', err);
+        console.log('Failed to reconnect:', err.message);
       }
     }
   }
