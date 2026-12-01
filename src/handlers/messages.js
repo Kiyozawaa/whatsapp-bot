@@ -43,6 +43,5 @@ async function processMsg(ctx, msg) {
 }
 
 async function runGroupCommand(ctx, msg, args, cmd) {
-  const metadata = await ctx.sock.groupMetadata(msg.key.remoteJid);
-  await cmd.run(ctx, msg, args, metadata);
+  await cmd.run(ctx, msg, args);
 }

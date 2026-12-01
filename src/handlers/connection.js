@@ -34,7 +34,7 @@ export async function handleConnection({ sock, reconnect }, event) {
         await setTimeout(state.delay * 1000);
         state.delay += 5;
         state.attempts += 1;
-        console.log('Trying to reconnect...\nAttempts:', attempts);
+        console.log('Trying to reconnect...\nAttempts:', state.attempts);
         await reconnect();
       } catch (err) {
         console.log('Failed to reconnect:', err.message);
