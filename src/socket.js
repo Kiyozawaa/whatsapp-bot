@@ -16,7 +16,7 @@ import { handleMessages } from './handlers/messages.js';
 const logger = P({ level: config.logLevel });
 const groupCache = new NodeCache({ stdTTL: 5 * 60, useClones: false });
 
-async function connect(cmds) {
+async function connect(commandsReady) {
   const { state: auth, saveCreds } = await useMultiFileAuthState(config.authFolder);
   const { version } = await fetchLatestWaWebVersion();
   
@@ -28,7 +28,7 @@ async function connect(cmds) {
     shouldIgnoreJid: (jid) => isJidBroadcast(jid) || isJidNewsletter(jid),
     cachedGroupMetadata: async (jid) => groupCache.get(jid)
   });
-  const ctx = { sock, saveCreds, reconnect: connect, cmds };
+  const ctx = { sock, saveCreds, reconnect: () => connect(commandsReady), commandsReady };
   
   sock.ev.process(async (events) => {
     if (events['connection.update']) await handleConnection(ctx, events['connection.update']);

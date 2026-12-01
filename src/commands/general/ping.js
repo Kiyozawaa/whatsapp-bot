@@ -2,6 +2,9 @@ export default {
   name: 'ping',
   desc: 'Checks bot status, latency and uptime.',
   aliases: ['p', 'alive'],
+  groupOnly: false,
+  adminOnly: false,
+  botAdminRequired: false,
   async run(ctx, msg, args) {
     const startTime = Date.now();
     const sentMsg = await ctx.sock.sendMessage(msg.key.remoteJid,

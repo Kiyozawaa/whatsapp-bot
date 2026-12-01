@@ -18,20 +18,31 @@ export async function handleMessages(ctx, event) {
 async function processMsg(ctx, msg) {
   if (msg.key.fromMe) return;
   
-  const { text } = parseMessage(msg);
+  const { text, isGroup } = parseMessage(msg);
   if (!text) return;
   
   const command = parseCommand(text);
   if (!command) return;
   
   const { name, args } = command;
-  const cmd = ctx.cmds.get(name);
+  const commands = await ctx.commandsReady;
+  const cmd = commands.get(name);
   if (!cmd) return;
   
   try {
-    await cmd.run(ctx, msg, args);
+    if (cmd.isGroupOnly) {
+      if (!isGroup) return;
+      await runGroupCommand(ctx, msg, args, cmd);
+    } else {
+      await cmd.run(ctx, msg, args);
+    }
   } catch (err) {
     console.log('Error handling command:', cmd);
-    console.log('Error:', err.message);
+    console.log('Error:', err);
   }
+}
+
+async function runGroupCommand(ctx, msg, args, cmd) {
+  const metadata = await ctx.sock.groupMetadata(msg.key.remoteJid);
+  await cmd.run(ctx, msg, args, metadata);
 }
