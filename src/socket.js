@@ -4,6 +4,7 @@ import makeWASockets, {
   isJidBroadcast,
   isJidNewsletter,
   fetchLatestWaWebVersion,
+  makeCacheableSignalKeyStore,
 } from '@whiskeysockets/baileys';
 import P from 'pino';
 import NodeCache from '@cacheable/node-cache';
@@ -21,12 +22,15 @@ async function connect(commandsReady) {
   const { version } = await fetchLatestWaWebVersion();
   
   const sock = makeWASockets({
-    auth,
+    auth: {
+      creds: auth.creds,
+      keys: makeCacheableSignalKeyStore(auth.keys, logger),
+    },
     version,
     logger,
     shouldSyncHistoryMessage: () => false,
     shouldIgnoreJid: (jid) => isJidBroadcast(jid) || isJidNewsletter(jid),
-    cachedGroupMetadata: async (jid) => groupCache.get(jid)
+    cachedGroupMetadata: async (jid) => groupCache.get(jid),
   });
   const ctx = { sock, saveCreds, reconnect: () => connect(commandsReady), commandsReady };
   
