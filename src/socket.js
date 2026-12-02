@@ -7,7 +7,7 @@ import makeWASockets, {
   makeCacheableSignalKeyStore,
 } from '@whiskeysockets/baileys';
 import P from 'pino';
-import NodeCache from '@cacheable/node-cache';
+import cache from './cache.js';
 import { setTimeout } from 'timers/promises';
 import { config } from './config.js';
 import { handleConnection } from './handlers/connection.js';
@@ -15,7 +15,6 @@ import { handleCall } from './handlers/call.js';
 import { handleMessages } from './handlers/messages.js';
 
 const logger = P({ level: config.logLevel });
-const groupCache = new NodeCache({ stdTTL: 5 * 60, useClones: false });
 
 async function connect(commandsReady) {
   const { state: auth, saveCreds } = await useMultiFileAuthState(config.authFolder);
@@ -30,7 +29,7 @@ async function connect(commandsReady) {
     logger,
     shouldSyncHistoryMessage: () => false,
     shouldIgnoreJid: (jid) => isJidBroadcast(jid) || isJidNewsletter(jid),
-    cachedGroupMetadata: async (jid) => groupCache.get(jid),
+    cachedGroupMetadata: async (jid) => cache.get(jid),
   });
   const ctx = { sock, saveCreds, reconnect: () => connect(commandsReady), commandsReady };
   
@@ -43,7 +42,7 @@ async function connect(commandsReady) {
       for (const group of events['groups.update']) {
         try {
           const metadata = await sock.groupMetadata(group.id);
-          groupCache.set(group.id, metadata);
+          cache.set(group.id, metadata);
         } catch (err) {
           console.log('Failed to update group cache for group:', group.id);
         }
@@ -53,7 +52,7 @@ async function connect(commandsReady) {
       const eventid = events['group-participants.update'].id;
       try {
         const metadata = await sock.groupMetadata(eventid);
-        groupCache.set(eventid, metadata);
+        cache.set(eventid, metadata);
       } catch (err) {
         console.log('Failed to update group participants cache for group:', eventid);
       }
