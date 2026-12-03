@@ -35,7 +35,7 @@ export default {
     try {
       const promoted = await ctx.sock.groupParticipantsUpdate(groupJid, [target], 'promote');
       console.log(promoted);
-      await ctx.sock.sendMessage(groupJid, { text: `${decoded.user} promoted.`, mentions: [target] }, { quoted: msg });
+      await ctx.sock.sendMessage(groupJid, { text: `@${decoded.user} promoted.`, mentions: [target] }, { quoted: msg });
     } catch (err) {
       console.log('Failed to promote user.', err);
     }
