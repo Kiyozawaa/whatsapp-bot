@@ -36,3 +36,26 @@ export function isAdmin(participants, jid) {
   }
   return false;
 }
+
+export function isSuperAdmin(participants, jid) {
+  if (!participants || !jid) return false;
+  
+  const user = jidNormalizedUser(jid);
+  
+  for (const participant of participants) {
+    if (jidNormalizedUser(participant.id) === user) {
+      if (participant.admin === 'superadmin') return true;
+    }
+  }
+  return false;
+}
+
+export function isMember(participants, jid) {
+  if (!participants || !jid) return false;
+  
+  const user = jidNormalizedUser(jid);
+  for (const participant of participants) {
+    if (jidNormalizedUser(participant.phoneNumber) === user) return true;
+  }
+  return false;
+}

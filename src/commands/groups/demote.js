@@ -1,5 +1,5 @@
 import { areJidsSameUser, jidDecode, jidNormalizedUser } from '@whiskeysockets/baileys';
-import { isAdmin, getParticipants } from './../../utils/group.js';
+import { isAdmin, isSuperAdmin, getParticipants } from './../../utils/group.js';
 
 export default {
   name: 'demote',
@@ -21,6 +21,11 @@ export default {
     
     const participants = ctx.group.participants ?? await getParticipants(groupJid);
     if (!participants) return;
+    
+    if (!isSuperAdmin(participants, msg.key.participant)) {
+      await ctx.sock.sendMessage(groupJid, { text: 'Only the group creator can perform this action.' }, { quoted: msg });
+      return;
+    }
     
     const decoded = jidDecode(target);
     const isSameUser = areJidsSameUser(target, msg.key.participant);
