@@ -34,7 +34,7 @@ export default {
     
     try {
       const demoted = await ctx.sock.groupParticipantsUpdate(groupJid, [target], 'demote');
-      console.log(promoted);
+      console.log(demoted);
       await ctx.sock.sendMessage(groupJid, { text: `${decoded.user} demoted.`, mentions: [target] }, { quoted: msg });
     } catch (err) {
       console.log('Failed to demote user.', err);
