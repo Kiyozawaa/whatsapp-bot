@@ -55,7 +55,7 @@ async function runCommands(ctx, msg, args, cmd, isGroup) {
     }
     
     if (cmd.botAdminRequired && !isAdmin(participants, ctx.sock.user?.lid)) {
-      await ctx.sendMessage(msg.key.remoteJid, { text: 'I need admin priviledges to perform that action.' }, { quoted: msg });
+      await ctx.sock.sendMessage(msg.key.remoteJid, { text: 'I need admin priviledges to perform that action.' }, { quoted: msg });
       return;
     }
     //pass metadata and participants list to avoid refetching
