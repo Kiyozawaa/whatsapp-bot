@@ -44,6 +44,7 @@ export async function handleConnection({ sock, reconnect }, event) {
   
   if (connection === 'open') {
     state.delay = 0;
+    state.attempts = 0;
     console.log('Connection open.');
   }
 }

@@ -4,14 +4,17 @@ import { config } from './../config.js';
 export function parseMessage(msg) {
   if (!msg || !msg.message) return null;
   
-  const normalizedMsg = normalizeMessageContent(msg.message);
-  const contentType = getContentType(normalizedMsg);
-  const text = normalizedMsg?.conversation ?? normalizedMsg?.extendedTextMessage?.text ?? normalizedMsg?.[contentType]?.caption;
+  const content = normalizeMessageContent(msg.message);
+  const contentType = getContentType(content);
+  const contextInfo = content?.[contentType]?.contextInfo;
+  const quoted = normalizeMessageContent(contextInfo?.quotedMessage);
+  const quotedType = getContentType(quoted);
+  const text = content?.conversation ?? content?.extendedTextMessage?.text ?? content?.[contentType]?.caption;
   const from = msg.key.remoteJid;
   const sender = msg.pushName;
   const isGroup = isJidGroup(from);
   
-  return { contentType, text, from, sender, isGroup, msg };
+  return { content, contentType, quoted, quotedType, text, from, sender, isGroup, msg };
 }
 
 export function parseCommand(text) {

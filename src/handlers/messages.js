@@ -11,7 +11,7 @@ export async function handleMessages(ctx, event) {
       await processMsg(ctx, msg);
     } catch (err) {
       console.log('Error handling msg:', msg.key.remoteJid);
-      console.log('Error:', error.message);
+      console.log('Error:', err.message);
     }
   }
 }
