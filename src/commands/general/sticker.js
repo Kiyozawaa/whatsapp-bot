@@ -1,14 +1,8 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
 import { Sticker } from 'wa-sticker-formatter';
 import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createSticker, extractPackAuthor } from './../../utils/utils.js';
+import { createSticker, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
 import { parseMessage } from './../../utils/parser.js';
-
-const dirname = path.dirname(fileURLToPath(import.meta.url));
-const stickerpath = path.join(dirname, '..', '..', '..', 'files');
-const randomFile = (extension) => path.join(stickerpath, `${crypto.randomUUID() + extension}`);
 
 export default {
   name: 'sticker',
@@ -23,11 +17,13 @@ export default {
     const media = isImage ? randomFile('.png') : randomFile('.mp4');
     const sticker = randomFile('.webp');
     const [pack, author] = extractPackAuthor(args);
-    const crop = args.includes('-crop') || args.includes('-c');
-    const stretch = args.includes('-stretch') || args.includes('-s');
-    const filter = crop
-      ? 'crop=min(iw\\,ih):min(iw\\,ih),format=rgba,scale=512:512'
-      : `format=rgba,scale=512:512${stretch ? '' : ':force_original_aspect_ratio=decrease'}`;
+    const crop = args.some(arg => ['-crop', '-c'].includes(arg));
+    const stretch = args.some(arg => ['-stretch', '-s'].includes(arg));
+    const filter = [
+      crop ? 'crop=min(iw\\,ih):min(iw\\,ih)' : null,
+      'format=rgba',
+      `scale=512:512${stretch ? '' : ':force_original_aspect_ratio=decrease'}`
+    ].filter(Boolean).join(',');
     const ffmpegargs = [
       '-i', media,
       '-c:v', 'libwebp',
@@ -62,26 +58,22 @@ export default {
       if (!fs.access(media)) {
         return ctx.sock.sendMessage(jid, { text: 'Failed to read media file.' }, { quoted: msg });
       }
+      
       await createSticker(ffmpegargs);
       
       if (!fs.access(sticker)) {
         return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker.' }, { quoted: msg });
       }
+      
       const stickerObj = new Sticker(sticker, {
-        pack: pack,
-        author: author
+        pack,
+        author
       });
       await ctx.sock.sendMessage(jid, { sticker: await stickerObj.toBuffer() }, { quoted: msg });
     } catch (err) {
       console.log('Error sending sticker:', err);
     } finally {
-      for (const file of [media, sticker]) {
-        try {
-          await fs.unlink(file);
-        } catch (err) {
-          console.error('Failed to delete files:', err);
-        }
-      }
+      await removeFiles([media, sticker]);
     }
   },
 }
