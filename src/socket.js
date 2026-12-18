@@ -1,11 +1,11 @@
 import makeWASockets, {
   DisconnectReason,
-  useMultiFileAuthState,
   isJidBroadcast,
   isJidNewsletter,
   fetchLatestWaWebVersion,
   makeCacheableSignalKeyStore,
 } from '@whiskeysockets/baileys';
+import { useMongoDBAuthState } from './db/auth.js';
 import P from 'pino';
 import cache from './cache.js';
 import { setTimeout } from 'timers/promises';
@@ -17,9 +17,8 @@ import { handleMessages } from './handlers/messages.js';
 const logger = P({ level: config.logLevel });
 
 async function connect(commandsReady) {
-  const { state: auth, saveCreds } = await useMultiFileAuthState(config.authFolder);
+  const { state: auth, saveCreds } = await useMongoDBAuthState(config.session);
   const { version } = await fetchLatestWaWebVersion();
-  
   const sock = makeWASockets({
     auth: {
       creds: auth.creds,
