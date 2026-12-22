@@ -20,6 +20,7 @@ export default {
     const crop = args.some(arg => ['-crop', '-c'].includes(arg));
     const stretch = args.some(arg => ['-stretch', '-s'].includes(arg));
     const filter = [
+      isVideo ? 'fps=15' : null,
       crop ? 'crop=min(iw\\,ih):min(iw\\,ih)' : null,
       'format=rgba',
       `scale=512:512${stretch ? '' : ':force_original_aspect_ratio=decrease'}`
