@@ -7,13 +7,14 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "start": "node src/index.js",
     "dev": "npx nodemon --ignore auth/ --env-file=.env src/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
     "@img/sharp-wasm32": "^0.35.6",
     "@whiskeysockets/baileys": "^7.3.0",
-    "link-preview-js": "^6.0.1",
+    "link-preview-js": "^4.0.4",
     "mongodb": "^7.10.1",
     "pino": "^10.4.0",
     "qrcode-terminal": "^0.12.0",
