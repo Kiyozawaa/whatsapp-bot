@@ -3,13 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs/promises';
 
-export async function createSticker(args) {
+export async function processMedia(args) {
   return new Promise((resolve, reject) => {
     const ffmpeg = spawn('ffmpeg', args);
       
-    ffmpeg.stderr.on('data', (data) => {
-      console.log(`FFmpeg log: ${data}`);
-    });
+    // ffmpeg.stderr.on('data', (data) => {
+    //   console.log(`FFmpeg log: ${data}`);
+    // });
     
     ffmpeg.on('error', (err) => {
       reject(err);
@@ -26,10 +26,12 @@ export async function createSticker(args) {
 }
 
 export function extractPackAuthor(args) {
-  if (!args.length) return ['Bot', 'Vegito'];
+  const defaults = ['Bot', 'Vegito'];
+  if (!args.length) return defaults;
   const string = args.join(' ');
   const pack = string.match(/-(?:p|pack)\s+(.+?)(?=\s+-(?:a|author|c|crop|s|stretch)\b|$)/i)?.[1];
   const author = string.match(/-(?:a|author)\s+(.+?)(?=\s+-(?:p|pack|c|crop|s|stretch)\b|$)/i)?.[1];
+  if (!pack && !author) return defaults;
   return [pack, author];
 }
 

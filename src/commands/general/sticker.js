@@ -1,7 +1,7 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
 import { Sticker } from 'wa-sticker-formatter';
 import fs from 'node:fs/promises';
-import { createSticker, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
+import { processMedia, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
 import { parseMessage } from './../../utils/parser.js';
 
 export default {
@@ -28,8 +28,9 @@ export default {
       '-i', media,
       '-c:v', 'libwebp',
       '-vf', filter,
+      '-q', 50,
       sticker
-    ];
+    ].filter(Boolean);
     
     if (contentType === 'conversation' || (contentType === 'extendedTextMessage' && !quotedType)) {
       return ctx.sock.sendMessage(jid, { text: 'No media provided.' }, { quoted: msg });
@@ -59,7 +60,7 @@ export default {
         return ctx.sock.sendMessage(jid, { text: 'Failed to read media file.' }, { quoted: msg });
       }
       
-      await createSticker(ffmpegargs);
+      await processMedia(ffmpegargs);
       
       if (!fs.access(sticker)) {
         return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker.' }, { quoted: msg });

@@ -35,7 +35,7 @@ async function connect(commandsReady) {
   sock.ev.process(async (events) => {
     if (events['connection.update']) await handleConnection(ctx, events['connection.update']);
     if (events['creds.update']) await saveCreds();
-    if (events['call']) await handleCall(ctx, events(['call']));
+    if (events['call']) await handleCall(ctx, events['call']);
     if (events['messages.upsert']) await handleMessages(ctx, events['messages.upsert']);
     if (events['groups.update']) {
       for (const group of events['groups.update']) {
