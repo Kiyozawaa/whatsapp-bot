@@ -35,6 +35,28 @@ export function extractPackAuthor(args) {
   return [pack, author];
 }
 
+export function extractFps(args) {
+  const match = args.join(' ').match(/-fps\s+(\d+(?:\.\d+)?)/i);
+  const fps = Number(match?.[1]);
+
+  if (!Number.isFinite(fps) || fps <= 0 || fps > 30) {
+    return 'fps=15';
+  }
+
+  return `fps=${fps}`;
+}
+
+export function extractQuality(args) {
+  const match = args.join(' ').match(/-(?:quality|q)\s+(\d+)/i);
+  const quality = Number(match?.[1]);
+
+  if (!Number.isInteger(quality) || quality < 0 || quality > 100) {
+    return 50;
+  }
+
+  return quality;
+}
+
 export function randomFile(extension) {
   const dirname = path.dirname(fileURLToPath(import.meta.url));
   const stickerpath = path.join(dirname, '..', '..', 'files');

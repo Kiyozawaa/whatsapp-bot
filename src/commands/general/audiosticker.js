@@ -1,7 +1,7 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
 import { Sticker } from 'wa-sticker-formatter';
 import fs from 'node:fs/promises';
-import { processMedia, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
+import { processMedia, extractFps, extractQuality, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
 import { parseMessage } from './../../utils/parser.js';
 
 export default {
@@ -19,7 +19,10 @@ export default {
     const [pack, author] = extractPackAuthor(args);
     const crop = args.some(arg => ['-crop', '-c'].includes(arg));
     const stretch = args.some(arg => ['-stretch', '-s'].includes(arg));
+    const fps = extractFps(args);
+    const quality = extractQuality(args);
     const filter = [
+      `fps=${fps}`,
       crop ? 'crop=min(iw\\,ih):min(iw\\,ih)' : null,
       'format=rgba',
       `scale=512:512${stretch ? '' : ':force_original_aspect_ratio=decrease'}`
@@ -28,8 +31,7 @@ export default {
       '-i', media,
       '-c:v', 'libwebp',
       '-vf', filter,
-      '-r', 15,
-      '-quality', 50,
+      '-quality', quality,
       sticker
     ];
     const audioArgs = [
@@ -60,12 +62,8 @@ export default {
     }
     
     try {
-      console.time('Download')
       const buffer = await downloadMediaMessage(msg, 'buffer', {}, { reuploadRequest: ctx.sock.updateMediaMessage });
-      console.timeEnd('Download')
-      console.time('Write to file')
       await fs.writeFile(media, buffer);
-      console.timeEnd('Write to file')
     } catch (err) {
       return ctx.sock.sendMessage(jid, { text: 'Failed to download video Please try again.' }, { quoted: msg });
     }
@@ -76,12 +74,8 @@ export default {
       } catch {
         return ctx.sock.sendMessage(jid, { text: 'Failed to read media file.' }, { quoted: msg });
       }
-      console.time('video process')
       await processMedia(videoArgs);
-      console.timeEnd('video process')
-      console.time('audio process')
       await processMedia(audioArgs);
-      console.timeEnd('audio process')
       
       try {
         await fs.access(sticker);
@@ -89,20 +83,17 @@ export default {
         return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker.' }, { quoted: msg });
       }
       
-      console.time('Sticker object generation')
       const stickerObj = new Sticker(sticker, {
         pack,
         author
       });
-      console.timeEnd('Sticker object generation')
-      console.time('Sending sticker')
+      
       await ctx.sock.sendMessage(jid,
         { sticker: await stickerObj.toBuffer(),
           sound: { url: audio }
         },
         { quoted: msg }
       );
-      console.timeEnd('Sending sticker')
     } catch (err) {
       console.log('Error sending sticker:', err);
     } finally {
