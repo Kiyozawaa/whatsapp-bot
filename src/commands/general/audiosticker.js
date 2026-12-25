@@ -1,7 +1,6 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
-import { Sticker } from 'wa-sticker-formatter';
 import fs from 'node:fs/promises';
-import { processMedia, extractFps, extractQuality, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
+import { addStickerMetadata, processMedia, extractFps, extractQuality, extractPackAuthor, generateRandomFile, removeFiles } from './../../utils/stickers.js';
 import { parseMessage } from './../../utils/parser.js';
 
 export default {
@@ -13,9 +12,9 @@ export default {
     const { content, contentType, quoted, quotedType } = parseMessage(msg);
     const supportedTypes = ['videoMessage'];
     const isVideo = contentType === 'videoMessage' || quotedType === 'videoMessage';
-    const media = randomFile('.mp4');
-    const sticker = randomFile('.webp');
-    const audio = randomFile('.ogg');
+    const media = generateRandomFile('.mp4');
+    const sticker = generateRandomFile('.webp');
+    const audio = generateRandomFile('.ogg');
     const [pack, author] = extractPackAuthor(args);
     const crop = args.some(arg => ['-crop', '-c'].includes(arg));
     const stretch = args.some(arg => ['-stretch', '-s'].includes(arg));
@@ -83,13 +82,10 @@ export default {
         return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker.' }, { quoted: msg });
       }
       
-      const stickerObj = new Sticker(sticker, {
-        pack,
-        author
-      });
+      const stickerObj = await addStickerMetadata(await fs.readFile(sticker), pack, author);
       
-      await ctx.sock.sendMessage(jid,
-        { sticker: await stickerObj.toBuffer(),
+      return ctx.sock.sendMessage(jid,
+        { sticker: Buffer.from(stickerObj),
           sound: { url: audio }
         },
         { quoted: msg }

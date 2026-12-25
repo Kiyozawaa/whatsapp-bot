@@ -1,7 +1,6 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
-import { Sticker } from 'wa-sticker-formatter';
 import fs from 'node:fs/promises';
-import { processMedia, extractFps, extractQuality, extractPackAuthor, randomFile, removeFiles } from './../../utils/stickers.js';
+import { addStickerMetadata, processMedia, extractFps, extractQuality, extractPackAuthor, generateRandomFile, removeFiles } from './../../utils/stickers.js';
 import { parseMessage } from './../../utils/parser.js';
 
 export default {
@@ -14,8 +13,8 @@ export default {
     const supportedTypes = ['imageMessage', 'videoMessage'];
     const isImage = contentType === 'imageMessage' || quotedType === 'imageMessage';
     const isVideo = contentType === 'videoMessage' || quotedType === 'videoMessage';
-    const media = isImage ? randomFile('.png') : randomFile('.mp4');
-    const sticker = randomFile('.webp');
+    const media = isImage ? generateRandomFile('.png') : generateRandomFile('.mp4');
+    const sticker = generateRandomFile('.webp');
     const [pack, author] = extractPackAuthor(args);
     const crop = args.some(arg => ['-crop', '-c'].includes(arg));
     const stretch = args.some(arg => ['-stretch', '-s'].includes(arg));
@@ -62,18 +61,12 @@ export default {
       if (!fs.access(media)) {
         return ctx.sock.sendMessage(jid, { text: 'Failed to read media file.' }, { quoted: msg });
       }
-      
       await processMedia(ffmpegargs);
-      
       if (!fs.access(sticker)) {
         return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker.' }, { quoted: msg });
       }
-      
-      const stickerObj = new Sticker(sticker, {
-        pack,
-        author
-      });
-      await ctx.sock.sendMessage(jid, { sticker: await stickerObj.toBuffer() }, { quoted: msg });
+      const stickerBuffer = await addStickerMetadata(await fs.readFile(sticker), pack, author);
+      return ctx.sock.sendMessage(jid, { sticker: Buffer.from(stickerBuffer) }, { quoted: msg });
     } catch (err) {
       console.log('Error sending sticker:', err);
     } finally {
