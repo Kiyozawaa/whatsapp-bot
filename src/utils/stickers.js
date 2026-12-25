@@ -27,6 +27,44 @@ export async function processMedia(args) {
   });
 }
 
+export async function hasAudio(filepath) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      '-v', 'error',
+      '-select_streams', 'a',
+      '-show_entries', 'stream=codec_type',
+      '-of', 'json',
+      filepath
+    ];
+    const ffprobe = spawn('ffprobe', args);
+    let stdout = '';
+    let stderr = '';
+    
+    ffprobe.stdout.on('data', (data) => {
+      stdout += data;
+    });
+    
+    ffprobe.stderr.on('data', (data) => {
+      stderr += data;
+    });
+    
+    ffprobe.on('error', reject);
+    
+    ffprobe.on('close', (code) => {
+      if (code !== 0) {
+        return reject(new Error(`ffprobe exited with code ${code} : ${stderr}`));
+      }
+      
+      try {
+        const { streams = [] } = JSON.parse(stdout);
+        resolve(streams.length > 0);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
+}
+
 export function extractPackAuthor(args) {
   const string = args.join(' ');
   const pack = string.match(/-(?:p|pack)\s+(.+?)(?=\s+-|$)/i)?.[1];

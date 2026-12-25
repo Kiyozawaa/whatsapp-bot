@@ -1,6 +1,6 @@
 import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
 import fs from 'node:fs/promises';
-import { addStickerMetadata, processMedia, extractFps, extractQuality, extractPackAuthor, generateRandomFile, removeFiles } from './../../utils/stickers.js';
+import { addStickerMetadata, hasAudio, extractFps, extractQuality, extractPackAuthor, generateRandomFile, processMedia, removeFiles } from './../../utils/stickers.js';
 import { parseMessage } from './../../utils/parser.js';
 
 export default {
@@ -57,21 +57,24 @@ export default {
     }
     
     if (isVideo && msg.message.videoMessage.seconds > 10) {
-      return ctx.sock.sendMessage(jid, { text: 'The video length exceeds 10 seconds.'}, { quoted: msg });
+      return ctx.sock.sendMessage(jid, { text: 'Video length exceeds 10 seconds.'}, { quoted: msg });
     }
     
     try {
       const buffer = await downloadMediaMessage(msg, 'buffer', {}, { reuploadRequest: ctx.sock.updateMediaMessage });
       await fs.writeFile(media, buffer);
+      if (!await hasAudio(media)) {
+        return ctx.sock.sendMessage(jid, { text: 'Given video does not have any audio. Please use the `-sticker` command instead.' }, { quoted: msg });
+      }
     } catch (err) {
-      return ctx.sock.sendMessage(jid, { text: 'Failed to download video Please try again.' }, { quoted: msg });
+      return ctx.sock.sendMessage(jid, { text: 'Failed to download video. Please try again.' }, { quoted: msg });
     }
     
     try {
       try {
         await fs.access(media);
       } catch {
-        return ctx.sock.sendMessage(jid, { text: 'Failed to read media file.' }, { quoted: msg });
+        return ctx.sock.sendMessage(jid, { text: 'Failed to read media file. Please try again.' }, { quoted: msg });
       }
       await processMedia(videoArgs);
       await processMedia(audioArgs);
@@ -79,7 +82,7 @@ export default {
       try {
         await fs.access(sticker);
       } catch (err) {
-        return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker.' }, { quoted: msg });
+        return ctx.sock.sendMessage(jid, { text: 'Failed to create sticker. Please try again.' }, { quoted: msg });
       }
       
       const stickerObj = await addStickerMetadata(await fs.readFile(sticker), pack, author);
