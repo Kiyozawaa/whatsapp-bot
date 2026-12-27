@@ -1,7 +1,8 @@
 export default {
   name: 'ping',
-  desc: 'Checks bot status, latency and uptime.',
+  desc: 'Check bot status, latency and uptime.',
   aliases: ['p', 'alive'],
+  usage: 'ping',
   async run(ctx, msg, args) {
     const startTime = Date.now();
     const sentMsg = await ctx.sock.sendMessage(msg.key.remoteJid,
@@ -16,7 +17,7 @@ export default {
     const seconds = Math.floor(uptime % 60);
     const formatUptime = `${hours}h ${minutes}m ${seconds}s`;
     
-    await ctx.sock.sendMessage(msg.key.remoteJid, {
+    return ctx.sock.sendMessage(msg.key.remoteJid, {
       text: `🏓Pong!\nLatency: ${latency}ms\nPlatform: ${process.platform}\nUptime: ${formatUptime}`,
       edit: sentMsg.key
     });

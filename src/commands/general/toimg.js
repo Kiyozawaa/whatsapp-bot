@@ -4,8 +4,9 @@ import { parseMessage } from './../../utils/parser.js';
 
 export default {
   name: 'toimg',
-  desc: 'Converts a sticker to an image.',
+  desc: 'Converts a sticker to an image. Currently supports static images only.',
   aliases: ['ti'],
+  usage: 'ti',
   async run(ctx, msg, args) {
     const jid = msg.key.remoteJid;
     const { contentType, quoted, quotedType } = parseMessage(msg);

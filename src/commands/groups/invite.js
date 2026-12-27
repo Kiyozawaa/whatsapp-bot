@@ -1,7 +1,8 @@
 export default {
   name: 'invite',
   desc: 'Get the group invite link.',
-  aliases: [],
+  aliases: ['inv'],
+  usage: 'invite',
   groupOnly: true,
   botAdminRequired: true,
   async run(ctx, msg, args) {
@@ -9,7 +10,7 @@ export default {
     const link = 'https://chat.whatsapp.com/' + code;
     
     try {
-      await ctx.sock.sendMessage(msg.key.remoteJid, { text: link }, { quoted: msg });
+      return ctx.sock.sendMessage(msg.key.remoteJid, { text: link }, { quoted: msg });
     } catch (err) {
       console.log('Failed to send group link:', err);
     }

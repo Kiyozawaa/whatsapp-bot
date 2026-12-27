@@ -2,6 +2,8 @@ export default {
   name: 'settings',
   desc: 'Update the group settings.',
   aliases: [],
+  parameters: 'locked, unlocked, annnouncement, not_announcement',
+  usage: 'settings locked',
   adminOnly: true,
   botAdminRequired: true,
   async run(ctx, msg, args) {
@@ -9,12 +11,11 @@ export default {
     const setting = args?.[0];
     
     if (!setting) {
-      ctx.sock.sendMessage(groupJid, { text: 'No argument provided.\nArguments: locked, unlocked, annnouncement, not_announcement' }, { quoted: msg });
-      return;
+      return ctx.sock.sendMessage(groupJid, { text: 'No argument provided.\nArguments: locked, unlocked, annnouncement, not_announcement' }, { quoted: msg });
     }
     
     try {
-      await ctx.sock.groupSettingUpdate(groupJid, setting);
+      return ctx.sock.groupSettingUpdate(groupJid, setting);
     } catch (err) {
       console.log(err);
     }

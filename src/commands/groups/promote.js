@@ -5,6 +5,7 @@ export default {
   name: 'promote',
   desc: 'Promote a user to admin.',
   aliases: [],
+  usage: 'promote @user',
   groupOnly: true,
   adminOnly: true,
   botAdminRequired: true,
@@ -12,8 +13,7 @@ export default {
     const groupJid = msg.key.remoteJid;
     const mentions = msg?.message?.extendedTextMessage?.contextInfo?.mentionedJid;
     if (!mentions) {
-      await ctx.sock.sendMessage(groupJid, { text: 'Please mention a user to promote.' }, { quoted: msg });
-      return;
+      ctx.sock.sendMessage(groupJid, { text: 'Please mention a user to promote.' }, { quoted: msg });
     }
     
     const target = jidNormalizedUser(mentions?.[0]);
@@ -28,14 +28,12 @@ export default {
     const isTargetAdmin = isAdmin(participants, target);
     
     if (isSameUser || isTargetBot || isTargetAdmin) {
-      await ctx.sock.sendMessage(groupJid, { text: 'Cannot promote Self/Bot/Admin.' }, { quoted: msg });
-      return;
+      return ctx.sock.sendMessage(groupJid, { text: 'Cannot promote Self/Bot/Admin.' }, { quoted: msg });
     }
     
     try {
-      const promoted = await ctx.sock.groupParticipantsUpdate(groupJid, [target], 'promote');
-      console.log(promoted);
-      await ctx.sock.sendMessage(groupJid, { text: `@${decoded.user} promoted.`, mentions: [target] }, { quoted: msg });
+      await ctx.sock.groupParticipantsUpdate(groupJid, [target], 'promote');
+      return ctx.sock.sendMessage(groupJid, { text: `@${decoded.user} promoted.`, mentions: [target] }, { quoted: msg });
     } catch (err) {
       console.log('Failed to promote user.', err);
     }

@@ -5,8 +5,10 @@ import { extractPackAuthor } from './../../utils/stickers.js';
 
 export default {
   name: 'steal',
-  desc: 'Steal a sticker with custom pack and author name.',
-  aliases: [],
+  desc: 'Steal a sticker with custom pack and author name. Non-audio stickers only.',
+  aliases: ['st'],
+  parameters: '-pack || -p, -author || -a',
+  usage: 'steal -p My Stickers -a Vegito',
   async run(ctx, msg, args) {
     const jid = msg.key.remoteJid;
     const { contentType, quoted, quotedType } = parseMessage(msg);

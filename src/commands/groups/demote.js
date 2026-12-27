@@ -5,6 +5,7 @@ export default {
   name: 'demote',
   desc: 'Demote a user from admin.',
   aliases: [],
+  usage: 'demote @phonenumber',
   groupOnly: true,
   adminOnly: true,
   botAdminRequired: true,

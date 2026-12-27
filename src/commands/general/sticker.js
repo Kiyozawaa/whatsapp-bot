@@ -7,6 +7,8 @@ export default {
   name: 'sticker',
   desc: 'Make a sticker.',
   aliases: ['s'],
+  parameters: '-author || -a, -pack || -p, -crop || -c, -stretch || -s, -quality || -q, -fps',
+  usage: 'as -p My Stickers -a Vegito',
   async run(ctx, msg, args) {
     const jid = msg.key.remoteJid;
     const { content, contentType, quoted, quotedType } = parseMessage(msg);

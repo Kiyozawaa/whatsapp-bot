@@ -4,6 +4,7 @@ export default {
   name: 'groupinfo',
   desc: 'Check this group\'s info like members count, owner, creation date etc.',
   aliases: ['gi'],
+  usage: 'groupinfo',
   groupOnly: true,
   async run(ctx, msg, args) {
     const groupData = await getGroupData(ctx, msg.key.remoteJid);

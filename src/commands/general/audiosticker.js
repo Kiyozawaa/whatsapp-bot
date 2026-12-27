@@ -7,6 +7,8 @@ export default {
   name: 'audiosticker',
   desc: 'Make an audio sticker.',
   aliases: ['as', 'soundsticker'],
+  parameters: '-author || -a, -pack || -p, -crop || -c, -stretch || -s, -quality || -q, -fps',
+  usage: 'as -p My Stickers -a Vegito',
   async run(ctx, msg, args) {
     const jid = msg.key.remoteJid;
     const { content, contentType, quoted, quotedType } = parseMessage(msg);
