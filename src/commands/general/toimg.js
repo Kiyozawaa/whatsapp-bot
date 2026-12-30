@@ -41,6 +41,7 @@ export default {
         return ctx.sock.sendMessage(jid, { image: buffer }, { quoted: msg });
       }
     } catch (err) {
+      console.log(err);
       return ctx.sock.sendMessage(jid, { text: 'Failed to convert that sticker. Please try again.' }, { quoted: msg });
     } finally {
       await removeFiles([webp, video]);
