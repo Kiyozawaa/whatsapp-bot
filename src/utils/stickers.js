@@ -94,7 +94,7 @@ export async function removeFiles(files) {
     try {
       await fs.unlink(file);
     } catch (err) {
-      console.error('Failed to delete files:', err);
+      console.error(`Failed to delete ${file}`);
     }
   }
 }
