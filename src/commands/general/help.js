@@ -32,9 +32,9 @@ export default {
       text.push(`\`${name}\``, '\n', func.desc, '\n\n');
     }
     text.push(
-      'Type `-help <cmd name>` for more info about that specific command.',
+      `Type \`${config.prefix}help <cmd name>\` for more info about that specific command.`,
       '\n',
-      'E.g.: `-help sticker`',
+      `E.g.: \`${config.prefix}help sticker\``,
     );
     return ctx.sock.sendMessage(jid, { text: text.join('') }, { quoted: msg });
   },

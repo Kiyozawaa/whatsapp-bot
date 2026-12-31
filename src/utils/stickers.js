@@ -8,10 +8,11 @@ import nodeWebpmux from "node-webpmux";
 export async function processMedia(args) {
   return new Promise((resolve, reject) => {
     const ffmpeg = spawn('ffmpeg', args);
-      
-    // ffmpeg.stderr.on('data', (data) => {
-    //   console.log(`FFmpeg log: ${data}`);
-    // });
+    let stderr = '';
+    
+    ffmpeg.stderr.on('data', (data) => {
+      stderr += data.toString();
+    });
     
     ffmpeg.on('error', (err) => {
       reject(err);
@@ -21,7 +22,7 @@ export async function processMedia(args) {
       if (code === 0) {
         resolve('Media processing finished.');
       } else {
-        reject(new Error(`FFmpeg ended with error code: ${code}`));
+        reject(new Error(`FFmpeg ended with error code ${code}\n${stderr}`));
       }
     });
   });
